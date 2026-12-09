@@ -4,6 +4,8 @@
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\FolderController;
+use App\Models\Folder;
 
 Route::get('/', function () {
     return Auth::check()
@@ -32,4 +34,7 @@ Route::middleware('auth')->group(function(){
     Route::get('/dashboard',function(){
         return view('dashboard');
     })->name('dashboard');
+
+    Route::resource('folders',FolderController::class)
+    ->only(['index','show','store','update','destroy']);
 });

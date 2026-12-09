@@ -1,0 +1,98 @@
+@extends('layouts.app')
+
+@section('title', $currentFolder?->name ?? 'Fayllarım')
+
+@section('content')
+    {{-- Breadcrumb --}}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            @if ($currentFolder)
+                <li class="breadcrumb-item"><a href="{{ route('folders.index') }}">Əsas qovluq</a></li>
+                @foreach ($breadcrumbs as $crumb)
+                    <li class="breadcrumb-item">
+                        <a href="{{ route('folders.show', $crumb) }}">{{ $crumb->name }}</a>
+                    </li>
+                @endforeach
+                <li class="breadcrumb-item active">{{ $currentFolder->name }}</li>
+            @else
+                <li class="breadcrumb-item active">Əsas qovluq</li>
+            @endif
+        </ol>
+    </nav>
+
+    {{-- Validation xətaları --}}
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- Yeni qovluq --}}
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="POST" action="{{ route('folders.store') }}" class="row g-2">
+                @csrf
+                <input type="hidden" name="parent_id" value="{{ $currentFolder?->id }}">
+
+                <div class="col">
+                    <input type="text" name="name" value="{{ old('name') }}"
+                           class="form-control" placeholder="Yeni qovluğun adı" required>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-primary">+ Qovluq yarat</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Qovluq siyahısı --}}
+    <div class="card shadow-sm">
+        <ul class="list-group list-group-flush">
+            @forelse ($folders as $folder)
+                <li class="list-group-item">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <a href="{{ route('folders.show', $folder) }}"
+                           class="text-decoration-none fw-semibold">
+                            📁 {{ $folder->name }}
+                        </a>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-secondary btn-sm" type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#rename-{{ $folder->id }}">
+                                Adı dəyiş
+                            </button>
+
+                            <form method="POST" action="{{ route('folders.destroy', $folder) }}"
+                                  onsubmit="return confirm('Qovluq və içindəki hər şey silinəcək. Əminsiniz?')">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-outline-danger btn-sm">Sil</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="collapse mt-2" id="rename-{{ $folder->id }}">
+                        <form method="POST" action="{{ route('folders.update', $folder) }}" class="row g-2">
+                            @csrf
+                            @method('PATCH')
+                            <div class="col">
+                                <input type="text" name="name" value="{{ $folder->name }}"
+                                       class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-auto">
+                                <button class="btn btn-success btn-sm">Yadda saxla</button>
+                            </div>
+                        </form>
+                    </div>
+                </li>
+            @empty
+                <li class="list-group-item text-muted">Bu qovluq boşdur.</li>
+            @endforelse
+        </ul>
+    </div>
+@endsection

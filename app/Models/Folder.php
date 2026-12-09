@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 
 
@@ -34,5 +35,20 @@ class Folder extends Model
     public function files(): HasMany
     {
         return $this->hasMany(File::class);
+    }
+
+
+    public  function ancestors(): Collection
+    {
+        $ancestors = collect();
+        $current = $this->parent()->first();
+
+
+        while ($current) {
+            $ancestors->prepend($current);
+            $current = $current->parent()->first();
+        }
+
+        return $ancestors;
     }
 }
