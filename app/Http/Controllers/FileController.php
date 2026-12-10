@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Throwable;
 
 class FileController extends Controller
@@ -70,6 +71,8 @@ class FileController extends Controller
     public function download(File $file): StreamedResponse
     {
         $this->authorize('view', $file);
+
+         /** @var FilesystemAdapter $disk */
         $disk = Storage::disk(File::DISK);
         abort_unless($disk->exists($file->path), 404, 'Fayl diskde tapilmadi.');
         return $disk->download($file->path, $file->original_name);
