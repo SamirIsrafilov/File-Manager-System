@@ -17,7 +17,9 @@
 
     <div class="card shadow-sm">
         <div class="card-body">
-            <h4 class="mb-4">📄 {{ $file->original_name }}</h4>
+       <h4 class="mb-4">
+    <i class="bi {{ $file->icon[0] }} {{ $file->icon[1] }}"></i> {{ $file->original_name }}
+</h4>
 
             <dl class="row mb-4">
                 <dt class="col-sm-3">Orijinal ad</dt>
@@ -46,17 +48,9 @@
             </dl>
 
             <div class="d-flex gap-2">
-                <a href="{{ route('files.download', $file) }}" class="btn btn-primary">Yüklə</a>
-
-                <a href="{{ $file->folder ? route('folders.show', $file->folder) : route('folders.index') }}"
-                   class="btn btn-outline-secondary">Geri</a>
-
-                <form method="POST" action="{{ route('files.destroy', $file) }}"
-                      onsubmit="return confirm('Fayl silinəcək. Əminsiniz?')">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn btn-outline-danger">Sil</button>
-                </form>
+               <a href="{{ route('files.download', $file) }}" class="btn btn-primary"><i class="bi bi-download"></i> Yüklə</a>
+<a href="..." class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Geri</a>
+<button class="btn btn-outline-danger"><i class="bi bi-trash"></i> Sil</button>
             </div>
         </div>
     </div>

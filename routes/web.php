@@ -2,6 +2,7 @@
 
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FolderController;
@@ -33,9 +34,7 @@ Route::middleware('auth')->group(function(){
     Route::post('/logout',[AuthController::class, 'logout' ])->name('logout');
 
 
-    Route::get('/dashboard',function(){
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('folders',FolderController::class)
     ->only(['index','show','store','update','destroy']);

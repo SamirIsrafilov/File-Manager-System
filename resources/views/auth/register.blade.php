@@ -3,11 +3,11 @@
 @section('title', 'Qeydiyyat')
 
 @section('content')
-<div class="row justify-content-center">
+<div class="row justify-content-center auth-wrap">
     <div class="col-md-5">
         <div class="card shadow-sm">
             <div class="card-body">
-                <h4 class="mb-4">Qeydiyyat</h4>
+                <h4 class="mb-4 text-center"><i class="bi bi-person-plus-fill text-primary"></i> Qeydiyyat</h4>
 
                 <form method="POST" action="{{ route('register') }}">
                     @csrf

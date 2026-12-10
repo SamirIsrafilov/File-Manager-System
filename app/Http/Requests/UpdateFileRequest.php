@@ -16,12 +16,21 @@ class UpdateFileRequest extends FormRequest
     }
 
     
-    public function rules(): array
-    {
-        return [
-        'name'=>['required', 'string','max:200','not_regex:[\/\\\\]/'],
-        ];
-    }
+public function rules(): array
+{
+    return [
+        'name' => [
+            'required',
+            'string',
+            'max:200',
+            function (string $attribute, mixed $value, \Closure $fail) {
+                if (str_contains($value, '/') || str_contains($value, '\\')) {
+                    $fail('Fayl adında / və \\ simvolları ola bilməz.');
+                }
+            },
+        ],
+    ];
+}
 
   
     public function messages(): array
