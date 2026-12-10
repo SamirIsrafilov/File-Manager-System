@@ -39,8 +39,8 @@
                 <input type="hidden" name="parent_id" value="{{ $currentFolder?->id }}">
 
                 <div class="col">
-                    <input type="text" name="name" value="{{ old('name') }}"
-                           class="form-control" placeholder="Yeni qovluğun adı" required>
+                    <input type="text" name="name" value="{{ old('name') }}" class="form-control"
+                        placeholder="Yeni qovluğun adı" required>
                 </div>
                 <div class="col-auto">
                     <button class="btn btn-primary">+ Qovluq yarat</button>
@@ -55,20 +55,18 @@
             @forelse ($folders as $folder)
                 <li class="list-group-item">
                     <div class="d-flex align-items-center justify-content-between">
-                        <a href="{{ route('folders.show', $folder) }}"
-                           class="text-decoration-none fw-semibold">
+                        <a href="{{ route('folders.show', $folder) }}" class="text-decoration-none fw-semibold">
                             📁 {{ $folder->name }}
                         </a>
 
                         <div class="d-flex gap-2">
-                            <button class="btn btn-outline-secondary btn-sm" type="button"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#rename-{{ $folder->id }}">
+                            <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#rename-{{ $folder->id }}">
                                 Adı dəyiş
                             </button>
 
                             <form method="POST" action="{{ route('folders.destroy', $folder) }}"
-                                  onsubmit="return confirm('Qovluq və içindəki hər şey silinəcək. Əminsiniz?')">
+                                onsubmit="return confirm('Qovluq və içindəki hər şey silinəcək. Əminsiniz?')">
                                 @csrf
                                 @method('DELETE')
                                 <button class="btn btn-outline-danger btn-sm">Sil</button>
@@ -82,7 +80,7 @@
                             @method('PATCH')
                             <div class="col">
                                 <input type="text" name="name" value="{{ $folder->name }}"
-                                       class="form-control form-control-sm" required>
+                                    class="form-control form-control-sm" required>
                             </div>
                             <div class="col-auto">
                                 <button class="btn btn-success btn-sm">Yadda saxla</button>
@@ -95,7 +93,7 @@
             @endforelse
         </ul>
     </div>
-        {{-- Fayl yükləmə --}}
+    {{-- Fayl yükləmə --}}
     <div class="card shadow-sm my-4">
         <div class="card-body">
             <form method="POST" action="{{ route('files.store') }}" enctype="multipart/form-data" class="row g-2">
@@ -111,6 +109,46 @@
                 </div>
                 <div class="col-auto">
                     <button class="btn btn-primary">Yüklə</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {{-- Axtarış və filter --}}
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <form method="GET"
+                action="{{ $currentFolder ? route('folders.show', $currentFolder) : route('folders.index') }}"
+                class="row g-2">
+                <div class="col-md-4">
+                    <input type="text" name="search" value="{{ request('search') }}" class="form-control"
+                        placeholder="Fayl adına görə axtar...">
+                </div>
+
+                <div class="col-md-3">
+                    <select name="type" class="form-select">
+                        <option value="">Bütün formatlar</option>
+                        @foreach (\App\Models\File::FILTER_TYPES as $type)
+                            <option value="{{ $type }}" @selected(request('type') === $type)>
+                                {{ strtoupper($type) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="sort" class="form-select">
+                        @foreach (\App\Models\File::SORTS as $value => $label)
+                            <option value="{{ $value }}" @selected(request('sort', 'newest') === $value)>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button class="btn btn-primary w-100">Axtar</button>
+                    <a href="{{ $currentFolder ? route('folders.show', $currentFolder) : route('folders.index') }}"
+                        class="btn btn-outline-secondary">Sıfırla</a>
                 </div>
             </form>
         </div>
@@ -143,16 +181,15 @@
                             <td>
                                 <div class="d-flex gap-2 justify-content-end">
                                     <a href="{{ route('files.download', $file) }}"
-                                       class="btn btn-outline-primary btn-sm">Yüklə</a>
+                                        class="btn btn-outline-primary btn-sm">Yüklə</a>
 
                                     <button class="btn btn-outline-secondary btn-sm" type="button"
-                                            data-bs-toggle="collapse"
-                                            data-bs-target="#rename-file-{{ $file->id }}">
+                                        data-bs-toggle="collapse" data-bs-target="#rename-file-{{ $file->id }}">
                                         Adı dəyiş
                                     </button>
 
                                     <form method="POST" action="{{ route('files.destroy', $file) }}"
-                                          onsubmit="return confirm('Fayl silinəcək. Əminsiniz?')">
+                                        onsubmit="return confirm('Fayl silinəcək. Əminsiniz?')">
                                         @csrf
                                         @method('DELETE')
                                         <button class="btn btn-outline-danger btn-sm">Sil</button>
@@ -168,7 +205,7 @@
                                     <div class="col">
                                         <div class="input-group input-group-sm">
                                             <input type="text" name="name" class="form-control" required
-                                                   value="{{ pathinfo($file->original_name, PATHINFO_FILENAME) }}">
+                                                value="{{ pathinfo($file->original_name, PATHINFO_FILENAME) }}">
                                             <span class="input-group-text">.{{ $file->extension }}</span>
                                         </div>
                                     </div>
@@ -180,11 +217,18 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-muted">Bu qovluqda fayl yoxdur.</td>
+                            <td colspan="5" class="text-muted">
+                                {{ request()->hasAny(['search', 'type']) ? 'Axtarışa uyğun fayl tapılmadı.' : 'Bu qovluqda fayl yoxdur.' }}
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+        @if ($files->hasPages())
+            <div class="card-footer">
+                {{ $files->links() }}
+            </div>
+        @endif
     </div>
 @endsection

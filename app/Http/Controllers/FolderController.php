@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FileFilterRequest;
 use App\Http\Requests\StoreFolderRequest;
 use App\Http\Requests\UpdateFolderRequest;
 use App\Models\File;
@@ -17,32 +18,35 @@ use Illuminate\View\View;
 class FolderController extends Controller
 {
     
-public function index(Request $request): View{
+public function index(FileFilterRequest $request): View{
     $user=$request->user();
-    // ->folders()
-    // ->whereNull('parent_id')
-    // ->orderBy('name')
-    // ->get();
-
+   
 
     return view('folders.index',[
         'currentFolder'=>null,
         'breadcrumbs'=>collect(),
         'folders'=>$user->folders()->whereNull('parent_id')->orderBy('name')->get(),
-        'files'=>$user->files()->whereNull('folder_id')->latest()->get(),
+        'files'=>$user->files()
+        ->whereNull('folder_id')
+        ->filter($request->validated())
+        ->paginate(10)
+        ->withQueryString(),
     ]);
 }
 
 //Qovluqun daxiline daxil olmaq
 
-public function show(Folder $folder):View{
+public function show(FileFilterRequest $request, Folder $folder):View{
     $this->authorize('view', $folder);
 
     return view('folders.index',[
         'currentFolder'=>$folder,
         'breadcrumbs'=>$folder->ancestors(),
         'folders'=>$folder->children()->orderBy('name')->get(),
-        'files'=> $folder->files()->latest()->get(),
+        'files'=> $folder->files()
+        ->filter($request->validated())
+        ->paginate(10)
+        ->withQueryString(),
     ]);
 
 }
