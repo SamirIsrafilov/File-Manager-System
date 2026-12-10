@@ -95,4 +95,96 @@
             @endforelse
         </ul>
     </div>
+        {{-- Fayl yükləmə --}}
+    <div class="card shadow-sm my-4">
+        <div class="card-body">
+            <form method="POST" action="{{ route('files.store') }}" enctype="multipart/form-data" class="row g-2">
+                @csrf
+                <input type="hidden" name="folder_id" value="{{ $currentFolder?->id }}">
+
+                <div class="col">
+                    <input type="file" name="files[]" class="form-control" multiple required>
+                    <div class="form-text">
+                        Maksimum 5 fayl, hər biri 10 MB-dək.
+                        Formatlar: PDF, DOC, DOCX, XLS, XLSX, JPG, JPEG, PNG, WEBP, TXT.
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-primary">Yüklə</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Fayl siyahısı --}}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Ad</th>
+                        <th>Format</th>
+                        <th>Ölçü</th>
+                        <th>Tarix</th>
+                        <th class="text-end">Əməliyyat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($files as $file)
+                        <tr>
+                            <td>
+                                <a href="{{ route('files.show', $file) }}" class="text-decoration-none">
+                                    📄 {{ $file->original_name }}
+                                </a>
+                            </td>
+                            <td class="text-uppercase">{{ $file->extension }}</td>
+                            <td>{{ $file->formatted_size }}</td>
+                            <td>{{ $file->created_at->format('d.m.Y H:i') }}</td>
+                            <td>
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <a href="{{ route('files.download', $file) }}"
+                                       class="btn btn-outline-primary btn-sm">Yüklə</a>
+
+                                    <button class="btn btn-outline-secondary btn-sm" type="button"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#rename-file-{{ $file->id }}">
+                                        Adı dəyiş
+                                    </button>
+
+                                    <form method="POST" action="{{ route('files.destroy', $file) }}"
+                                          onsubmit="return confirm('Fayl silinəcək. Əminsiniz?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-outline-danger btn-sm">Sil</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="rename-file-{{ $file->id }}">
+                            <td colspan="5">
+                                <form method="POST" action="{{ route('files.update', $file) }}" class="row g-2">
+                                    @csrf
+                                    @method('PATCH')
+                                    <div class="col">
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" name="name" class="form-control" required
+                                                   value="{{ pathinfo($file->original_name, PATHINFO_FILENAME) }}">
+                                            <span class="input-group-text">.{{ $file->extension }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button class="btn btn-success btn-sm">Yadda saxla</button>
+                                    </div>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-muted">Bu qovluqda fayl yoxdur.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 @endsection

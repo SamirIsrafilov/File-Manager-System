@@ -38,7 +38,7 @@ $extension=fake()->randomElement(['pdf','doc','docx','xls','xlsx','jpg','jpeg','
         return [
             'user_id'=>User::factory(),
             'folder_id'=>null,
-            'orginal_name'=>fake()->words(3,true) . '.' . $extension,
+            'original_name'=>fake()->words(3,true) . '.' . $extension,
             'stored_name'=>$storedName,
             'path'=>'uploads/fake/' . $storedName,
             'mime_type'=>$mimeTypes[$extension],

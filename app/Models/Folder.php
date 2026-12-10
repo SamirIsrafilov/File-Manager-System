@@ -51,4 +51,18 @@ class Folder extends Model
 
         return $ancestors;
     }
+
+
+    // Ozu ve butun alt (nested) qovluqlarin ID-leri
+
+    public function descendantIds(): array{
+        $ids=[$this->id];
+        $current=[$this->id];
+
+        while($current){
+            $current=Folder::whereIn('parent_id', $current)->pluck('id')->all();
+            $ids=array_merge($ids,$current);
+        }
+        return $ids;
+    }
 }

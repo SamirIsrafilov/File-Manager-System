@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('folder_id')->nullable()->constrained()->cascadeOnDelete();
-            $table->string('orginal_name');
+            $table->string('original_name');
             $table->string('stored_name')->unique();
             $table->string('path');
             $table->string('mime_type');

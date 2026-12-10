@@ -5,6 +5,8 @@ use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\FolderController;
+use App\Http\Controllers\FileController;
+
 use App\Models\Folder;
 
 Route::get('/', function () {
@@ -37,4 +39,9 @@ Route::middleware('auth')->group(function(){
 
     Route::resource('folders',FolderController::class)
     ->only(['index','show','store','update','destroy']);
+
+    Route::get('/files/{file}/download',[FileController::class,'download'])->name('files.download');
+
+    Route::resource('files', FileController::class)
+    ->only(['show','store','update','destroy']);
 });

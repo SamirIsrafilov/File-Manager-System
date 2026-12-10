@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFolderRequest;
 use App\Http\Requests\UpdateFolderRequest;
+use App\Models\File;
 use App\Models\Folder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 
@@ -16,17 +18,18 @@ class FolderController extends Controller
 {
     
 public function index(Request $request): View{
-    $folders=$request->user()
-    ->folders()
-    ->whereNull('parent_id')
-    ->orderBy('name')
-    ->get();
+    $user=$request->user();
+    // ->folders()
+    // ->whereNull('parent_id')
+    // ->orderBy('name')
+    // ->get();
 
 
     return view('folders.index',[
         'currentFolder'=>null,
         'breadcrumbs'=>collect(),
-        'folders'=>$folders,
+        'folders'=>$user->folders()->whereNull('parent_id')->orderBy('name')->get(),
+        'files'=>$user->files()->whereNull('folder_id')->latest()->get(),
     ]);
 }
 
@@ -39,6 +42,7 @@ public function show(Folder $folder):View{
         'currentFolder'=>$folder,
         'breadcrumbs'=>$folder->ancestors(),
         'folders'=>$folder->children()->orderBy('name')->get(),
+        'files'=> $folder->files()->latest()->get(),
     ]);
 
 }
@@ -46,7 +50,7 @@ public function show(Folder $folder):View{
 public function store(StoreFolderRequest $request): RedirectResponse{
     $folder=$request->user()->folders()->create($request->validated());
 
-    return $this->redirectToParent($folder->parent_id)
+    return $this->redirectToFolder($folder->parent_id)
     ->with('success', 'Qovluq yaradıldı.');
 }
 
@@ -63,14 +67,26 @@ public function destroy(Folder $folder): RedirectResponse{
     $parentId=$folder->parent_id;
     $folder->delete();
 
-    return $this->redirectToParent($parentId)
+
+    //1) Qovluq ve butun alt qovluqlardaki fayllarin yollari
+
+    $paths= File::whereIn('folder_id', $folder->descendantIds())
+    ->pluck('path')
+    ->all();
+
+    //2) evvel database (cascade), sonra disk
+
+    $folder->delete();
+    Storage::disk(File::DISK)-> delete($paths);
+
+    return $this->redirectTofolder($parentId)
     ->with('success','Qovluq silindi.');
 }
 
-private function redirectToParent(?int $parentId):RedirectResponse{
-    return $parentId
-    ?redirect()->route('folders.show',$parentId)
-    :redirect()->route('folders.index');
-}
+// private function redirectToParent(?int $parentId):RedirectResponse{
+//     return $parentId
+//     ?redirect()->route('folders.show',$parentId)
+//     :redirect()->route('folders.index');
+// }
 
 }
